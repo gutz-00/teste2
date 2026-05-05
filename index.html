@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Mario</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --sky: #5c94fc;
+    --ground: #228b22;
+    --ground-dark: #1a6b1a;
+    --gold: #ffd700;
+    --red: #e52222;
+    --coin: #f5b800;
+    --dark: #1a1228;
+    --brick: #b05a10;
+    --pipe: #1a8a1a;
+  }
+
+  html, body {
+    height: 100%;
+    overflow: hidden;
+  }
+
+  body {
+    background: var(--sky);
+    font-family: 'Press Start 2P', monospace;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+
+  /* ── Parallax clouds ── */
+  .clouds {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+  .cloud {
+    position: absolute;
+    background: #fff;
+    border-radius: 50%;
+    opacity: 0.85;
+    animation: drift linear infinite;
+  }
+  .cloud::before, .cloud::after {
+    content: "";
+    position: absolute;
+    background: #fff;
+    border-radius: 50%;
+  }
+
+  @keyframes drift {
+    from { transform: translateX(110vw); }
+    to   { transform: translateX(-20vw); }
+  }
+
+  /* ── Pixel stars (underground effect bottom) ── */
+  .stars {
+    position: fixed;
+    bottom: 50px;
+    left: 0; right: 0;
+    height: 10px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── Main Layout ── */
+  .header {
+    position: relative;
+    z-index: 10;
+    text-align: center;
+    padding: 18px 20px 10px;
+  }
+
+  .header h1 {
+    color: #fff;
+    font-size: clamp(16px, 3vw, 28px);
+    text-shadow: 3px 3px 0 #000, -1px -1px 0 #000;
+    letter-spacing: 3px;
+    animation: titlePop 0.5s cubic-bezier(.36,.07,.19,.97) both;
+  }
+
+  @keyframes titlePop {
+    0%   { transform: scale(0.7); opacity: 0; }
+    60%  { transform: scale(1.1); }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  .subtitle {
+    color: var(--gold);
+    font-size: 8px;
+    margin-top: 6px;
+    text-shadow: 1px 1px 0 #000;
+    letter-spacing: 1px;
+  }
+
+  /* ── Horizontal Worlds ── */
+  .worlds-container {
+    position: relative;
+    z-index: 10;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    padding: 0 16px;
+    overflow: hidden;
+  }
+
+  .world-block {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 16px 18px 14px;
+    position: relative;
+    flex: 1;
+    max-width: 260px;
+    min-width: 0;
+  }
+
+  /* Vertical divider between worlds */
+  .world-block + .world-block::before {
+    content: "";
+    position: absolute;
+    left: 0; top: 20%; bottom: 20%;
+    width: 3px;
+    background: repeating-linear-gradient(
+      180deg,
+      rgba(0,0,0,0.3) 0px, rgba(0,0,0,0.3) 6px,
+      transparent 6px, transparent 12px
+    );
+  }
+
+  .world-label {
+    font-size: 9px;
+    letter-spacing: 2px;
+    padding: 5px 12px 4px;
+    border: 3px solid #000;
+    border-radius: 3px;
+    position: relative;
+    white-space: nowrap;
+  }
+
+  .world-1 .world-label { background: #e52222; color: #fff; text-shadow: 1px 1px 0 #000; }
+  .world-2 .world-label { background: #cc7700; color: #fff; text-shadow: 1px 1px 0 #000; }
+  .world-3 .world-label { background: #1a55cc; color: #fff; text-shadow: 1px 1px 0 #000; }
+
+  /* ── Stage buttons ── */
+  .stages {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    width: 100%;
+  }
+
+  .btn-stage {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 10px 10px 9px;
+    border: 3px solid #000;
+    border-radius: 2px;
+    font-family: inherit;
+    font-size: 9px;
+    cursor: pointer;
+    text-decoration: none;
+    position: relative;
+    box-shadow: 3px 3px 0 #000;
+    transition: transform 0.08s, box-shadow 0.08s;
+    letter-spacing: 1px;
+    overflow: hidden;
+  }
+
+  .btn-stage::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(255,255,255,.15) 0%, transparent 50%);
+    pointer-events: none;
+  }
+
+  .btn-stage:hover {
+    transform: translate(2px, 2px);
+    box-shadow: 1px 1px 0 #000;
+  }
+  .btn-stage:active {
+    transform: translate(3px, 3px);
+    box-shadow: none;
+  }
+
+  .stage-num {
+    font-size: 10px;
+    color: inherit;
+    min-width: 28px;
+    opacity: 0.9;
+  }
+
+  .stage-name {
+    flex: 1;
+    color: inherit;
+    font-size: 7px;
+    opacity: 0.85;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .boss-badge {
+    font-size: 6px;
+    background: #000;
+    color: var(--gold);
+    padding: 2px 4px 1px;
+    border-radius: 1px;
+    letter-spacing: 0;
+    flex-shrink: 0;
+  }
+
+  /* World 1 colors */
+  .world-1 .btn-stage.normal { background: #c84444; color: #fff; }
+  .world-1 .btn-stage.boss   { background: #8B0000; color: #ffcccc; }
+
+  /* World 2 colors */
+  .world-2 .btn-stage.normal { background: #b85e00; color: #fff; }
+  .world-2 .btn-stage.boss   { background: #5a2a00; color: #ffddb0; }
+
+  /* World 3 colors */
+  .world-3 .btn-stage.normal { background: #1a40a0; color: #c0d8ff; }
+  .world-3 .btn-stage.boss   { background: #0a1a5c; color: #aaccff; }
+
+  /* ── Ground bar ── */
+  .ground-bar {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    height: 50px;
+    background: var(--ground);
+    border-top: 5px solid #000;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 30px;
+    overflow: hidden;
+  }
+
+  /* Brick texture on ground */
+  .ground-bar::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      repeating-linear-gradient(90deg, transparent, transparent 39px, rgba(0,0,0,.25) 39px, rgba(0,0,0,.25) 40px),
+      repeating-linear-gradient(180deg, transparent, transparent 18px, rgba(0,0,0,.15) 18px, rgba(0,0,0,.15) 19px);
+    opacity: 0.5;
+  }
+
+  .ground-bar-content {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .save-info {
+    color: var(--gold);
+    font-size: 7px;
+    text-shadow: 1px 1px 0 #000;
+  }
+
+  .btn-reset {
+    background: #333;
+    color: #aaa;
+    border: 2px solid #000;
+    padding: 5px 10px 4px;
+    font-family: inherit;
+    font-size: 7px;
+    cursor: pointer;
+    box-shadow: 2px 2px 0 #000;
+    transition: transform 0.08s, box-shadow 0.08s;
+  }
+  .btn-reset:hover {
+    transform: translate(1px, 1px);
+    box-shadow: 1px 1px 0 #000;
+    color: #fff;
+  }
+
+  /* ── Mario walker decoration ── */
+  .mario-deco {
+    position: fixed;
+    bottom: 50px;
+    font-size: 22px;
+    z-index: 15;
+    animation: marioWalk 12s linear infinite;
+    image-rendering: pixelated;
+    filter: drop-shadow(2px 2px 0 #000);
+  }
+
+  @keyframes marioWalk {
+    0%   { left: -60px; }
+    100% { left: 110vw; }
+  }
+
+  /* ── Coins flying decoration ── */
+  .coin-deco {
+    position: fixed;
+    bottom: 100px;
+    font-size: 14px;
+    z-index: 5;
+    animation: coinFloat linear infinite;
+    opacity: 0.7;
+  }
+  @keyframes coinFloat {
+    0%   { transform: translateY(0);    opacity: 0.7; }
+    50%  { transform: translateY(-14px); opacity: 1; }
+    100% { transform: translateY(0);    opacity: 0.7; }
+  }
+
+  /* Stagger world blocks entrance */
+  .world-block {
+    animation: blockIn 0.4s cubic-bezier(.36,.07,.19,.97) both;
+  }
+  .world-1 { animation-delay: 0.05s; }
+  .world-2 { animation-delay: 0.15s; }
+  .world-3 { animation-delay: 0.25s; }
+
+  @keyframes blockIn {
+    from { transform: translateY(30px); opacity: 0; }
+    to   { transform: translateY(0);    opacity: 1; }
+  }
+
+  /* Responsive: smaller screens */
+  @media (max-width: 680px) {
+    .worlds-container {
+      flex-direction: column;
+      gap: 10px;
+      overflow-y: auto;
+      padding-bottom: 60px;
+      align-items: stretch;
+      padding: 0 10px 60px;
+    }
+    .world-block {
+      max-width: 100%;
+      padding: 12px 14px 10px;
+      flex-direction: row;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .world-block + .world-block::before { display: none; }
+    .world-block .world-label { margin-right: auto; }
+    .stages { flex-direction: row; flex-wrap: wrap; }
+    .btn-stage { width: calc(50% - 4px); }
+  }
+</style>
+</head>
+<body>
+
+<!-- Animated clouds -->
+<div class="clouds" aria-hidden="true">
+  <div class="cloud" style="width:70px;height:30px;top:12%;animation-duration:22s;animation-delay:-3s;"></div>
+  <div class="cloud" style="width:100px;height:40px;top:8%;animation-duration:30s;animation-delay:-12s;"></div>
+  <div class="cloud" style="width:55px;height:24px;top:20%;animation-duration:18s;animation-delay:-7s;"></div>
+  <div class="cloud" style="width:80px;height:34px;top:5%;animation-duration:25s;animation-delay:-20s;"></div>
+</div>
+
+<!-- Coin decorations -->
+<div class="coin-deco" style="left:8%;animation-duration:1.4s;animation-delay:0s;">🪙</div>
+<div class="coin-deco" style="left:35%;animation-duration:1.8s;animation-delay:0.5s;">🪙</div>
+<div class="coin-deco" style="left:62%;animation-duration:1.3s;animation-delay:1s;">🪙</div>
+<div class="coin-deco" style="left:88%;animation-duration:1.6s;animation-delay:0.3s;">🪙</div>
+
+<header class="header">
+  <h1>🍄 MARIO DIVS</h1>
+  <p class="subtitle">← → SETAS &nbsp;|&nbsp; ESPAÇO PULA &nbsp;|&nbsp; F FOGO</p>
+</header>
+
+<main class="worlds-container">
+
+  <!-- WORLD 1 -->
+  <div class="world-block world-1">
+    <div class="world-label">★ WORLD 1 ★</div>
+    <div class="stages">
+      <a class="btn-stage normal" href="fase1-1.html">
+        <span class="stage-num">1-1</span>
+        <span class="stage-name">Início</span>
+      </a>
+      <a class="btn-stage normal" href="fase1-2.html">
+        <span class="stage-num">1-2</span>
+        <span class="stage-name">Subterrâneo</span>
+      </a>
+      <a class="btn-stage normal" href="fase1-3.html">
+        <span class="stage-num">1-3</span>
+        <span class="stage-name">Árvores</span>
+      </a>
+      <a class="btn-stage boss" href="fase1-4.html">
+        <span class="stage-num">1-4</span>
+        <span class="stage-name">Castelo</span>
+        <span class="boss-badge">BOSS</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- WORLD 2 -->
+  <div class="world-block world-2">
+    <div class="world-label">★ WORLD 2 ★</div>
+    <div class="stages">
+      <a class="btn-stage normal" href="fase2-1.html">
+        <span class="stage-num">2-1</span>
+        <span class="stage-name">Deserto</span>
+      </a>
+      <a class="btn-stage normal" href="fase2-2.html">
+        <span class="stage-num">2-2</span>
+        <span class="stage-name">Noite</span>
+      </a>
+      <a class="btn-stage normal" href="fase2-3.html">
+        <span class="stage-num">2-3</span>
+        <span class="stage-name">Nuvens</span>
+      </a>
+      <a class="btn-stage boss" href="fase2-4.html">
+        <span class="stage-num">2-4</span>
+        <span class="stage-name">Castelo 2</span>
+        <span class="boss-badge">BOSS</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- WORLD 3 -->
+  <div class="world-block world-3">
+    <div class="world-label">★ WORLD 3 ★</div>
+    <div class="stages">
+      <a class="btn-stage normal" href="fase3-1.html">
+        <span class="stage-num">3-1</span>
+        <span class="stage-name">Floresta</span>
+      </a>
+      <a class="btn-stage normal" href="fase3-2.html">
+        <span class="stage-num">3-2</span>
+        <span class="stage-name">Água</span>
+      </a>
+      <a class="btn-stage normal" href="fase3-3.html">
+        <span class="stage-num">3-3</span>
+        <span class="stage-name">Alto Mar</span>
+      </a>
+      <a class="btn-stage boss" href="fase3-4.html">
+        <span class="stage-num">3-4</span>
+        <span class="stage-name">Castelo 3</span>
+        <span class="boss-badge">BOSS</span>
+      </a>
+    </div>
+  </div>
+
+</main>
+
+<!-- Ground bar with Mario walking -->
+<div class="mario-deco" aria-hidden="true">🏃</div>
+<div class="ground-bar">
+  <div class="ground-bar-content">
+    <p class="save-info" id="saveInfo">MOEDAS: 0</p>
+    <button class="btn-reset" onclick="resetSave()">✕ RESETAR SAVE</button>
+  </div>
+</div>
+
+<script>
+function resetSave() {
+  localStorage.clear();
+  updateSaveInfo();
+}
+function updateSaveInfo() {
+  const coins = localStorage.getItem('totalCoins') || 0;
+  document.getElementById('saveInfo').textContent = 'MOEDAS: ' + coins;
+}
+updateSaveInfo();
+</script>
+</body>
+</html>

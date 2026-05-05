@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Mario 2-1</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="viewport"><div id="world"></div></div>
+<div id="ui"></div>
+<script>
+window.LEVEL_CONFIG = {
+  id: "2-1",
+  width: 3600,
+
+  ground: [
+    { x:0,    w:500  },
+    { x:700,  w:480  },
+    { x:1400, w:520  },
+    { x:2200, w:520  },
+    { x:3100, w:500  }
+  ],
+
+  pipes: [
+    { x:180,  h:60  },
+    { x:800,  h:80  },
+    { x:2600, h:70  }
+  ],
+
+  platforms: [
+    { x:520,  y:140, w:100, h:20, color:"#8B7355", border:"#5a4a35" },
+    { x:680,  y:200, w:80,  h:20, color:"#8B7355", border:"#5a4a35" },
+    { x:1200, y:180, w:100, h:20, color:"#8B7355", border:"#5a4a35" },
+    { x:1380, y:240, w:80,  h:20, color:"#8B7355", border:"#5a4a35" },
+    { x:1800, y:200, w:100, h:20, color:"#8B7355", border:"#5a4a35" },
+    { x:2000, y:260, w:100, h:20, color:"#8B7355", border:"#5a4a35" },
+    { x:2800, y:180, w:120, h:20, color:"#8B7355", border:"#5a4a35" },
+    { x:3000, y:240, w:80,  h:20, color:"#8B7355", border:"#5a4a35" }
+  ],
+
+  blocks: [
+    { x:280,  y:160 }, { x:320, y:160 }, { x:360, y:160 },
+    { x:1100, y:240 }, { x:1140,y:240 },
+    { x:1800, y:280 }, { x:1840,y:280 }, { x:1880,y:280 },
+    { x:2700, y:160 }, { x:2740,y:160 }
+  ],
+
+  lucky: [
+    { x:300,  y:160 },
+    { x:1120, y:240 },
+    { x:1860, y:280 },
+    { x:2720, y:160 },
+    { x:3380, y:160 }
+  ],
+
+  coins: [
+    { x:80,  y:100 }, { x:120, y:100 }, { x:160, y:100 },
+    { x:600, y:220 }, { x:640, y:220 }, { x:680, y:220 },
+    { x:1200,y:260 }, { x:1240,y:260 },
+    { x:1900,y:300 }, { x:1940,y:300 }, { x:1980,y:300 },
+    { x:2900,y:240 }, { x:2940,y:240 }, { x:2980,y:240 },
+    { x:3380,y:80 }, { x:3420,y:80 }
+  ],
+
+  // SMB2 — Red Shyguys
+  shyguys: [
+    { x:350,  vx:-1.5, color:"red" },
+    { x:900,  vx:-1.5, color:"red" },
+    { x:1500, vx:-1.5, color:"red" }
+  ],
+
+  // Red Beezos — voadores
+  beezos: [
+    { x:600,  y:240, vx:-1.8 },
+    { x:1600, y:200, vx:-1.5 }
+  ],
+
+  // Ninjis — puladores
+  ninjis: [
+    { x:450,  vx:-1.5 },
+    { x:1300, vx:-1.5 },
+    { x:2300, vx:-1.5 }
+  ],
+
+  // Pokeys — cactos
+  pokeys: [
+    { x:750,  vx:-1.0 },
+    { x:2050, vx:-1.0 }
+  ],
+
+  // Pansers — atira chamas
+  pansers: [
+    { x:1650, delay:60 },
+    { x:2900, delay:90 }
+  ],
+
+  boss: false,
+  nextLevel: "fase2-2.html"
+};
+</script>
+<script src="game.js"></script>
+</body>
+</html>
